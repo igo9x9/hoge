@@ -1,4 +1,22 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>母音で歌詞 ド・ミ実験</title><style>body{background:#101827;color:#fff;font-family:system-ui;text-align:center;margin:0}main{max-width:640px;margin:20px auto;padding:14px}.panel{background:#223047;border-radius:18px;padding:20px 12px;margin:18px 0}#lyrics{font-size:clamp(25px,6vw,42px);line-height:1.7;min-height:85px;overflow-wrap:anywhere}.done{color:#63758e}button{border:0;border-radius:15px;padding:18px;font-size:20px;font-weight:bold;touch-action:none;user-select:none}#bgmBtn{background:#8be1c5}.row{display:flex;gap:12px}.note{flex:1;min-width:0;height:155px;background:#ffcc7a}.note:nth-child(2){background:#9dbdff}.note:active,.note.active{filter:brightness(1.12);transform:scale(.98)}small,#status{color:#b9c8da;font-size:14px}</style></head><body><main><h2>🎤 母音で歌詞：ドとミ</h2><button id="bgmBtn">▶ BGM開始</button><div class="panel"><div id="lyrics"></div><p id="status">音声を読み込み中…</p></div><div class="row"><button class="note" id="do">ド<br><small>Fキー</small></button><button class="note" id="mi">ミ<br><small>Jキー</small></button></div><p><small>どちらのボタンでも歌詞を1文字進めます。<br>ミはドより長3度高い音（再生速度約1.26倍）です。</small></p></main><script>
-(()=>{'use strict';const $=x=>document.getElementById(x),lines=['ことばをころがしこころがおどる','おとのなみのなかからだがうごく','あいうえおからはじまるまほう','おもいつくままにひろがるかのう'];const rows=['あかさたなはまやらわがざだばぱ','いきしちにひみりぎじぢびぴ','うくすつぬふむゆるぐずづぶぷ','えけせてねへめれげぜでべぺ','おこそとのほもよろをごぞどぼぽ'];const vowel={};rows.forEach((r,i)=>[...r].forEach(c=>vowel[c]='aiueo'[i]));vowel['を']='o';let ctx,buffers={},source=null,line=0,pos=0,ready=false,nextTimer=null;const status=$('status');function context(){return ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'}))}function show(){const s=lines[line];$('lyrics').replaceChildren();const done=document.createElement('span');done.className='done';done.textContent=s.slice(0,pos);$('lyrics').append(done,document.createTextNode(s.slice(pos)))}function stop(){if(source){try{source.stop()}catch{}source.disconnect();source=null}}async function load(){try{const c=context();await Promise.all([...'aiueo'].map(async v=>{const r=await fetch('aiueo/'+v+'.mp3');if(!r.ok)throw Error(v+'.mp3 HTTP '+r.status);buffers[v]=await c.decodeAudioData(await r.arrayBuffer())}));ready=true;status.textContent='準備OK。自由なリズムで演奏してください'}catch(e){status.textContent='読込失敗: '+e.message+'（Webサーバ経由で開いてください）'}}function press(rate){if(!ready)return;clearTimeout(nextTimer);context().resume().catch(()=>{});stop();const v=vowel[lines[line][pos]];if(buffers[v]){const s=context().createBufferSource();s.buffer=buffers[v];s.playbackRate.value=rate;s.connect(context().destination);source=s;s.onended=()=>{if(source===s)source=null};s.start()}pos++;show();if(pos>=lines[line].length){nextTimer=setTimeout(()=>{line=(line+1)%lines.length;pos=0;show()},350)}}
-for(const [id,rate,key] of [['do',1,'KeyF'],['mi',Math.pow(2,4/12),'KeyJ']]){const el=$(id);el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;e.preventDefault();press(rate)});document.addEventListener('keydown',e=>{if(e.code===key&&!e.repeat){e.preventDefault();el.classList.add('active');press(rate)}});document.addEventListener('keyup',e=>{if(e.code===key)el.classList.remove('active')})}let bgm; $('bgmBtn').addEventListener('click',async()=>{try{await context().resume();if(!bgm){bgm=new Audio('bgm.mp3');bgm.loop=true}if(bgm.paused)await bgm.play();else{bgm.pause();bgm.currentTime=0}$('bgmBtn').textContent=bgm.paused?'▶ BGM開始':'■ BGM停止'}catch(e){status.textContent='BGM: '+e.message}});show();load();})();
-</script></body></html>
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ポリリズム・サークル</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main>
+    <div class="hud">
+      <div>ステージ <strong id="stage"></strong></div>
+      <div>周回 <strong id="lap"></strong></div>
+      <div>判定 <strong id="score">OK 0 / NG 0</strong></div>
+    </div>
+    <canvas id="board" width="700" height="700" aria-label="リズム図形と回るノーツ"></canvas>
+    <button type="button" id="start">スタート</button>
+    <button type="button" id="tap" disabled>タップ！<small>スペースキーでも操作できます</small></button>
+  </main>
+</body>
+</html>

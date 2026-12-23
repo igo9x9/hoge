@@ -1,0 +1,19 @@
+:root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b1624; color: #f2f7fa; }
+* { box-sizing: border-box; }
+body { margin: 0; background: radial-gradient(circle at 50% 20%, #1a3449, #0b1624 75%); min-height: 100dvh; }
+main { max-width: 760px; margin: auto; padding: 16px; text-align: center; }
+h1 { margin: 8px 0; font-size: 26px; }
+p { color: #bed0dc; }
+.hud { display: flex; justify-content: space-around; gap: 8px; flex-wrap: wrap; }
+.hud > div { padding: 10px; background: #1b3042; border-radius: 10px; }
+.hud strong { display: block; font-size: 20px; }
+#board { display: block; width: min(100%, 560px); height: auto; margin: auto; aspect-ratio: 1; }
+.legend { font-size: 14px; color: #d4e2ea; }
+#message { min-height: 28px; color: #ffe1a1; font-weight: bold; }
+button { font: inherit; padding: 10px 14px; border-radius: 10px; border: 1px solid #6b889a; background: #147d82; color: white; margin: 5px; }
+#tap { display: block; margin: 12px auto; width: min(100%, 380px); min-height: 92px; font-size: 30px; font-weight: bold; color: #172536; background: #ffc456; border: 0; box-shadow: 0 6px #996126; touch-action: none; user-select: none; }
+#tap small { display: block; font-size: 13px; font-weight: normal; }
+#tap:active, #tap.pressed { transform: translateY(4px); box-shadow: 0 2px #996126; }
+#tap:disabled { opacity: .55; }
+button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 3px; }
+.help { font-size: 13px; line-height: 1.7; }
